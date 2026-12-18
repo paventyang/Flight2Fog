@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>航迹开雾 · Flight2Fog</title>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
 :root{
   --bg:#F6F8FB; --card:#FFFFFF; --ink:#0F172A; --ink-2:#475569; --ink-3:#94A3B8;
@@ -17,7 +16,7 @@
   --radius:14px; --radius-s:9px;
   --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -12px rgba(15,23,42,.12);
   --shadow-l:0 2px 4px rgba(15,23,42,.06),0 24px 48px -24px rgba(30,58,138,.25);
-  --font:"Atkinson Hyperlegible","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -708,7 +707,6 @@ footer{padding:40px 0 50px;text-align:center;color:var(--ink-3);font-size:12.5px
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="airports.js"></script>
 <script>
 /* ============================================================
    航迹开雾 · Flight2Fog
@@ -740,12 +738,64 @@ function toast(msg) {
   toast._t = setTimeout(() => t.classList.remove('show'), 3000);
 }
 
-/* ---------- 机场码表与模糊匹配 ---------- */
-const AIRPORT_DB = (window.AIRPORTS || []).map(r => ({
-  code: r[0], icao: r[1] || '', en: r[2] || '', cc: r[3] || '',
-  zh: r[4] || '', city: r[5] || '', py: (r[6] || '').toUpperCase()
-}));
-const AIRPORT_BY_CODE = new Map(AIRPORT_DB.map(a => [a.code, a]));
+/* ---------- 机场码表与模糊匹配（页面加载完成后异步拉取，不阻塞首屏） ---------- */
+let AIRPORT_DB = [];
+let AIRPORT_BY_CODE = new Map();
+let airportsReady = false;
+let airportsLoading = null;
+
+const DEFAULT_HELP = '输入中文、拼音或英文模糊搜索，选中后自动填入三字码';
+
+/* 码表为紧凑格式：记录用 | 分隔，字段用 ; 分隔，顺序 iata;icao;en;zh;city;py */
+function parseAirportRows(raw) {
+  if (Array.isArray(raw)) {
+    return raw.map(r => ({
+      code: r[0] || '', icao: r[1] || '', en: r[2] || '',
+      zh: r[4] || '', city: r[5] || '', py: (r[6] || '').toUpperCase()
+    }));
+  }
+  const out = [];
+  for (const rec of String(raw || '').split('|')) {
+    if (!rec) continue;
+    const f = rec.split(';');
+    out.push({
+      code: f[0] || '', icao: f[1] || '', en: f[2] || '',
+      zh: f[3] || '', city: f[4] || '', py: (f[5] || '').toUpperCase()
+    });
+  }
+  return out;
+}
+
+function indexAirports() {
+  AIRPORT_DB = parseAirportRows(window.AIRPORTS);
+  AIRPORT_BY_CODE = new Map(AIRPORT_DB.map(a => [a.code, a]));
+  airportsReady = true;
+}
+
+function loadAirports() {
+  if (airportsReady) return Promise.resolve();
+  if (airportsLoading) return airportsLoading;
+  airportsLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'airports.js';
+    s.async = true;
+    s.onload = () => {
+      if (!window.AIRPORTS) { airportsLoading = null; reject(new Error('empty')); return; }
+      indexAirports();
+      resolve();
+    };
+    s.onerror = () => { airportsLoading = null; reject(new Error('network')); };
+    document.head.appendChild(s);
+  });
+  return airportsLoading;
+}
+
+/* 首屏渲染完成后再拉码表：不占用关键路径，也不影响首次交互 */
+window.addEventListener('load', () => {
+  const start = () => loadAirports().catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 });
+  else setTimeout(start, 300);
+});
 
 function searchAirports(q, limit = 8) {
   q = (q || '').trim();
@@ -767,8 +817,6 @@ function searchAirports(q, limit = 8) {
   out.sort((x, y) => y.score - x.score || x.a.code.localeCompare(y.a.code));
   return out.slice(0, limit).map(x => x.a);
 }
-
-const DEFAULT_HELP = '输入中文、拼音或英文模糊搜索，选中后自动填入三字码';
 
 function attachCombo(inputId, listId, helpId) {
   const input = $(inputId), list = $(listId), help = $(helpId);
@@ -800,6 +848,13 @@ function attachCombo(inputId, listId, helpId) {
     const v = input.value.trim();
     selected = null;
     if (!v) { matches = []; close(); help.textContent = DEFAULT_HELP; return; }
+    if (!airportsReady) {
+      help.textContent = '正在载入机场库…（也可以直接填三字码）';
+      loadAirports()
+        .then(() => { if (input.value.trim() === v) refresh(); })
+        .catch(() => { help.textContent = '机场库加载失败，可直接填写三字码'; });
+      return;
+    }
     matches = searchAirports(v);
     active = matches.length ? 0 : -1;
     render();
@@ -830,7 +885,7 @@ function attachCombo(inputId, listId, helpId) {
   input.addEventListener('blur', () => {
     // 手填三位码且码表存在时，自动匹配并回填提示
     const v = input.value.trim().toUpperCase();
-    if (/^[A-Z]{3}$/.test(v) && AIRPORT_BY_CODE.has(v)) pick(AIRPORT_BY_CODE.get(v));
+    if (airportsReady && /^[A-Z]{3}$/.test(v) && AIRPORT_BY_CODE.has(v)) pick(AIRPORT_BY_CODE.get(v));
   });
 
   document.addEventListener('click', e => {

@@ -6,9 +6,10 @@
  *     https://github.com/ip2location/ip2location-iata-icao  (CC BY-SA 4.0)
  *  2. aszhc/go-faker-cn/data/airports.go（国内机场中文名 / 城市 / 拼音）
  *
- * 输出记录（紧凑数组）：
- *   国内且有中文名：[iata, icao, en, "CN", zh, city, py]
- *   其他机场：      [iata, icao, en, cc]
+ * 输出格式（紧凑分隔符，体积最小）：
+ *   window.AIRPORTS = "PEK;ZBAA;Beijing Capital International;北京首都国际机场;北京;BEIJING|..."
+ *   记录用 | 分隔，字段用 ; 分隔，顺序 iata;icao;en;zh;city;py（zh/city/py 可空）
+ *   英文名结尾冗余的 " Airport" 会被去掉，不影响搜索与展示。
  *
  * 用法：node tools/build-airports.js
  */
@@ -260,19 +261,23 @@ async function main() {
     if (r.cc === 'CN' && !zh) cnWithoutZh++;
 
     if (zh) {
-      records.push([code, r.icao, r.en, r.cc, zh.zh, zh.city, zh.py]);
+      records.push([code, r.icao, r.en, zh.zh, zh.city, zh.py]);
     } else {
-      records.push([code, r.icao, r.en, r.cc]);
+      records.push([code, r.icao, r.en, '', '', '']);
     }
   }
 
   const header = `/* 机场码表 · 由 tools/build-airports.js 生成，请勿手改
  * 数据源：https://github.com/ip2location/ip2location-iata-icao (CC BY-SA 4.0)
  * 中文名参考：https://github.com/aszhc/go-faker-cn
- * 记录格式：[iata, icao, en, cc, zh?, city?, py?]
+ * 格式：记录用 | 分隔，字段用 ; 分隔，顺序 iata;icao;en;zh;city;py（zh/city/py 可空）
  */
 window.AIRPORTS = `;
-  const body = JSON.stringify(records);
+  const rows = records.map(r => {
+    const en = String(r[2] || '').replace(/\s+Airport$/i, '').trim();
+    return [r[0] || '', r[1] || '', en, r[3] || '', r[4] || '', r[5] || ''].join(';');
+  });
+  const body = JSON.stringify(rows.join('|'));
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(OUT_FILE, header + body + ';\n', 'utf8');
 
