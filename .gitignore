@@ -1,0 +1,12 @@
+# 依赖，npm install 可随时重建
+node_modules/
+
+# Wrangler 本地运行状态与临时构建产物
+.wrangler/
+
+# 机场数据脚本的拉取缓存（提交物是 public/airports.js）
+tools/.cache/
+
+# wrangler 的本地环境变量文件，若日后用到密钥不要提交
+.dev.vars
+.dev.vars.*

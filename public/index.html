@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>航迹开雾 · Flight2Fog</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F6F8FB; --card:#FFFFFF; --ink:#0F172A; --ink-2:#475569; --ink-3:#94A3B8;
+  --line:#E2E8F0; --line-2:#CBD5E1;
+  --primary:#1E3A8A; --primary-2:#1E40AF; --primary-soft:#DBEAFE; --primary-tint:#EFF6FF;
+  --accent:#EA580C;
+  --ok:#15803D; --ok-soft:#DCFCE7;
+  --warn:#B45309; --warn-soft:#FEF3C7;
+  --err:#B91C1C; --err-soft:#FEE2E2;
+  --radius:14px; --radius-s:9px;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -12px rgba(15,23,42,.12);
+  --shadow-l:0 2px 4px rgba(15,23,42,.06),0 24px 48px -24px rgba(30,58,138,.25);
+  --font:"Atkinson Hyperlegible","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+body{
+  font-family:var(--font); color:var(--ink); background:var(--bg);
+  background-image:radial-gradient(circle at 12% 8%,rgba(30,58,138,.07) 0,transparent 38%),
+                   radial-gradient(circle at 88% 92%,rgba(234,88,12,.06) 0,transparent 40%);
+  background-attachment:fixed; line-height:1.65; font-size:15px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ===== 顶栏 ===== */
+header.top{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.82); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.brand svg{width:26px;height:26px;color:var(--primary)}
+.brand small{font-weight:400;color:var(--ink-3);font-size:12px;margin-left:2px}
+.privacy-pill{
+  display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ok);
+  background:var(--ok-soft);padding:5px 12px 5px 10px;border-radius:999px;font-weight:500;
+}
+.privacy-pill svg{width:14px;height:14px}
+.top-right{display:flex;align-items:center;gap:10px}
+.gh-link{
+  display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;
+  border:1px solid var(--line);border-radius:999px;background:#fff;
+  font-size:12.5px;font-weight:600;color:var(--ink-2);text-decoration:none;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.gh-link svg{width:15px;height:15px;flex:none}
+.gh-link:hover{border-color:var(--ink-3);color:var(--ink);background:var(--bg)}
+footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px dotted var(--line-2);transition:color .2s,border-color .2s}
+footer a:hover{color:var(--primary);border-bottom-color:var(--primary)}
+footer .repo{display:inline-flex;align-items:center;gap:6px;margin-top:2px}
+footer .repo svg{width:14px;height:14px}
+footer .lic{margin-top:9px;font-size:11.5px;color:var(--ink-3)}
+
+/* ===== 主视觉 ===== */
+.hero{padding:56px 0 28px;text-align:center}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--primary-2);
+  background:var(--primary-soft);padding:5px 14px;border-radius:999px;letter-spacing:.6px;margin-bottom:18px;
+}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.18;font-weight:700;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--primary)}
+.hero p{max-width:620px;margin:14px auto 0;color:var(--ink-2);font-size:16px}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:26px auto 0;font-size:13px;color:var(--ink-2)}
+.flow span{
+  display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  padding:8px 14px;border-radius:999px;font-weight:500;box-shadow:var(--shadow);
+}
+.flow span svg{width:15px;height:15px;color:var(--primary)}
+.flow i{color:var(--ink-3);font-style:normal}
+
+/* ===== 卡片通用 ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+.card + .card{margin-top:20px}
+.card h2{font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.card h2 .num{
+  width:26px;height:26px;border-radius:8px;background:var(--primary);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;
+}
+.card h2 .hint{font-size:12.5px;font-weight:400;color:var(--ink-3);margin-left:auto}
+.card .sub{color:var(--ink-2);font-size:13.5px;margin-bottom:20px}
+.card .sub code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:4px}
+
+/* ===== 表单 ===== */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.field label .opt{font-weight:400;color:var(--ink-3);margin-left:6px}
+input[type=text],input[type=password],input[type=date],select{
+  width:100%;height:46px;padding:0 14px;border:1.5px solid var(--line-2);border-radius:var(--radius-s);
+  font:inherit;font-size:15px;color:var(--ink);background:#fff;transition:border-color .2s,box-shadow .2s;
+}
+input:hover,select:hover{border-color:var(--ink-3)}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,58,138,.14)}
+input::placeholder{color:var(--ink-3)}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.key-row{display:flex;gap:10px}
+.key-row input{flex:1}
+.toggle-eye{
+  flex:none;width:46px;border:1.5px solid var(--line-2);border-radius:var(--radius-s);
+  background:#fff;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s,color .2s;
+}
+.toggle-eye:hover{border-color:var(--ink-3);color:var(--ink)}
+.toggle-eye svg{width:18px;height:18px}
+.help{font-size:12.5px;color:var(--ink-3);margin-top:6px;line-height:1.6}
+.help a{color:var(--primary-2);text-decoration:none;border-bottom:1px dotted var(--primary-2)}
+.help a:hover{border-bottom-style:solid}
+.help code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--primary-2)}
+
+/* ===== 机场自动补全 ===== */
+.ac-wrap{position:relative}
+.ac-list{
+  position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;margin:0;padding:6px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 40px -18px rgba(15,23,42,.35);
+  max-height:300px;overflow-y:auto;list-style:none;
+}
+.ac-item{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:9px;cursor:pointer}
+.ac-item.active,.ac-item:hover{background:var(--primary-tint)}
+.ac-code{
+  flex:none;width:46px;font-weight:700;font-family:ui-monospace,Consolas,monospace;
+  color:var(--primary);font-size:14px;letter-spacing:.3px;
+}
+.ac-main{display:flex;flex-direction:column;min-width:0;flex:1}
+.ac-title{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-sub{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== 日期选择器 ===== */
+.dp{position:relative}
+.dp-trigger{
+  width:100%;height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;
+  border:1.5px solid var(--line-2);border-radius:var(--radius-s);background:#fff;
+  font:inherit;font-size:15px;color:var(--ink-3);cursor:pointer;text-align:left;
+  transition:border-color .2s,box-shadow .2s;
+}
+.dp-trigger svg{width:17px;height:17px;flex:none}
+.dp-trigger .dp-caret{margin-left:auto;transition:transform .2s}
+.dp-trigger:hover{border-color:var(--ink-3)}
+.dp-trigger[aria-expanded=true]{border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,58,138,.14)}
+.dp-trigger[aria-expanded=true] .dp-caret{transform:rotate(180deg)}
+.dp-trigger.filled{color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.dp-pop{
+  position:absolute;z-index:40;top:calc(100% + 8px);left:0;width:292px;max-width:calc(100vw - 56px);
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 18px 40px -18px rgba(15,23,42,.35);padding:14px;
+}
+.dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dp-title{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.dp-nav{
+  width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:#fff;
+  color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0;
+  transition:border-color .2s,color .2s;
+}
+.dp-nav svg{width:14px;height:14px}
+.dp-nav:hover{border-color:var(--ink-3);color:var(--ink)}
+.dp-week,.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dp-week span{font-size:11px;color:var(--ink-3);text-align:center;padding:4px 0}
+.dp-day{
+  height:32px;border:none;background:none;border-radius:8px;font:inherit;font-size:13px;
+  color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;padding:0;
+}
+.dp-day:hover:not(.mute):not(.future){background:var(--bg)}
+.dp-day.mute,.dp-day.future{color:#CBD5E1;cursor:default}
+.dp-day.today{box-shadow:inset 0 0 0 1.5px var(--primary)}
+.dp-day.sel{background:var(--primary);color:#fff;font-weight:600;box-shadow:none}
+.dp-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.dp-foot button{border:none;background:none;font:inherit;font-size:12.5px;color:var(--primary-2);cursor:pointer;padding:2px 4px}
+.dp-foot button:hover{text-decoration:underline}
+
+/* ===== 字段提示块 ===== */
+.tips{display:grid;gap:10px;margin:18px 0 2px}
+.tip{
+  display:flex;gap:10px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.7;
+}
+.tip svg{width:15px;height:15px;color:var(--primary);flex:none;margin-top:3px}
+.tip b{color:var(--ink);font-weight:600}
+.tip a{color:var(--primary-2);text-decoration:none;border-bottom:1px dotted var(--primary-2)}
+.tip a:hover{border-bottom-style:solid}
+
+.remember{
+  display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:11px 14px;
+  background:var(--warn-soft);border:1px solid #FDE68A;border-radius:var(--radius-s);
+  font-size:12.5px;color:var(--warn);cursor:pointer;user-select:none;
+}
+.remember input{width:16px;height:16px;accent-color:var(--primary);cursor:pointer;margin-top:3px;flex:none}
+
+details.adv{margin-top:18px;border-top:1px dashed var(--line-2);padding-top:16px}
+details.adv summary{
+  cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink-2);
+  display:flex;align-items:center;gap:8px;list-style:none;user-select:none;
+}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary svg{width:16px;height:16px;transition:transform .25s}
+details.adv[open] summary svg{transform:rotate(90deg)}
+details.adv summary:hover{color:var(--ink)}
+.adv-body{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.adv-body .field{margin-bottom:0}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  height:50px;padding:0 28px;border-radius:var(--radius-s);border:none;cursor:pointer;
+  font:inherit;font-size:15px;font-weight:600;transition:transform .15s,box-shadow .2s,background .2s,opacity .2s;
+}
+.btn svg{width:18px;height:18px}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 14px -4px rgba(30,58,138,.5)}
+.btn-primary:hover{background:var(--primary-2);transform:translateY(-1px);box-shadow:0 8px 20px -6px rgba(30,58,138,.55)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:#fff;color:var(--ink-2);border:1.5px solid var(--line-2);height:44px;font-size:14px;padding:0 18px}
+.btn-ghost:hover{border-color:var(--ink-3);color:var(--ink);background:var(--bg)}
+.btn-ghost:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.actions .btn-primary{flex:1;min-width:220px}
+
+.status{
+  margin-top:18px;border-radius:var(--radius-s);padding:14px 16px;font-size:13.5px;line-height:1.7;
+  display:none;align-items:flex-start;gap:10px;
+}
+.status.show{display:flex}
+.status svg{width:18px;height:18px;flex:none;margin-top:3px}
+.status.info{background:var(--primary-tint);color:var(--primary-2);border:1px solid var(--primary-soft)}
+.status.ok{background:var(--ok-soft);color:var(--ok);border:1px solid #BBF7D0}
+.status.err{background:var(--err-soft);color:var(--err);border:1px solid #FECACA}
+.status code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:rgba(255,255,255,.65);padding:1px 6px;border-radius:4px}
+
+/* ===== 结果区 ===== */
+#resultSection{display:none;animation:fadeUp .45s ease both}
+#resultSection.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.result-title{font-size:17px;font-weight:700}
+.result-title .route{color:var(--ink-2);font-weight:400;margin-left:8px}
+.result-title .date{font-size:12.5px;color:var(--ink-3);font-weight:400;margin-top:3px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
+.badge svg{width:13px;height:13px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-s);padding:14px 16px}
+.stat .k{font-size:12px;color:var(--ink-3);margin-bottom:4px;letter-spacing:.3px}
+.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.stat .v small{font-size:12px;font-weight:400;color:var(--ink-3);margin-left:3px}
+
+.chart-box{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-s);padding:16px 16px 8px;margin-bottom:14px}
+.chart-box .cb-title{font-size:12.5px;color:var(--ink-2);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-weight:600}
+.chart-box .cb-title span:last-child{font-weight:400;color:var(--ink-3)}
+canvas#chart{width:100%;height:220px;display:block}
+
+.map-box{position:relative;height:380px;border-radius:var(--radius-s);overflow:hidden;border:1px solid var(--line);margin-bottom:14px;background:#EEF2F7}
+#map{position:absolute;inset:0}
+#map canvas{position:absolute;inset:0}
+.map-note{
+  position:absolute;left:12px;bottom:12px;z-index:5;font-size:11.5px;color:var(--ink-2);
+  background:rgba(255,255,255,.88);padding:5px 10px;border-radius:6px;backdrop-filter:blur(4px);
+  pointer-events:none;max-width:70%;
+}
+
+.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dl-card{
+  border:1.5px solid var(--line-2);border-radius:var(--radius-s);padding:18px;display:flex;flex-direction:column;gap:10px;
+  transition:border-color .2s,box-shadow .2s;background:#fff;
+}
+.dl-card:hover{border-color:var(--primary);box-shadow:var(--shadow)}
+.dl-card.featured{border-color:var(--primary);background:linear-gradient(180deg,var(--primary-tint),#fff 60%)}
+.dl-card .dl-title{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.dl-card .dl-title svg{width:17px;height:17px;color:var(--primary)}
+.dl-card .dl-desc{font-size:12.5px;color:var(--ink-2);line-height:1.6;flex:1}
+.dl-card .dl-meta{font-size:12px;color:var(--ink-3);font-family:ui-monospace,Consolas,monospace}
+.dl-card .btn{height:42px;font-size:14px;width:100%}
+
+/* ===== KML 转换 ===== */
+.kml-drop{
+  border:1.5px dashed var(--line-2);border-radius:var(--radius-s);background:var(--bg);
+  padding:26px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;
+}
+.kml-drop:hover,.kml-drop.over{border-color:var(--primary);background:var(--primary-tint)}
+.kml-drop:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,58,138,.14)}
+.kml-drop svg{width:28px;height:28px;color:var(--primary);margin-bottom:10px}
+.kml-drop .kd-t{font-size:14px;font-weight:600}
+.kml-drop .kd-s{font-size:12.5px;color:var(--ink-3);margin-top:6px;line-height:1.6}
+.seg{
+  display:inline-flex;align-items:center;gap:3px;height:46px;padding:3px;
+  background:var(--bg);border:1.5px solid var(--line-2);border-radius:var(--radius-s);
+}
+.seg label{display:inline-flex;margin:0;cursor:pointer;font-weight:600;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{
+  display:block;padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;
+  color:var(--ink-2);white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s;
+}
+.seg label:hover span{color:var(--ink)}
+.seg input:checked + span{background:#fff;color:var(--primary);box-shadow:0 1px 2px rgba(15,23,42,.08),0 4px 12px -8px rgba(30,58,138,.55)}
+.seg input:focus-visible + span{box-shadow:0 0 0 3px rgba(30,58,138,.14)}
+.kml-bar{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:4px}
+.kml-bar .field{margin-bottom:0;min-width:158px}
+.kml-bar .btn{height:46px}
+
+/* ===== 说明区 ===== */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.info-item{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-s);padding:18px}
+.info-item .ii-head{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;margin-bottom:8px}
+.info-item .ii-head svg{width:17px;height:17px;color:var(--primary)}
+.info-item p{font-size:13px;color:var(--ink-2);line-height:1.7}
+.info-item p + p{margin-top:6px}
+.info-item .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--primary-soft);color:var(--primary-2);margin-bottom:8px}
+
+details.faq{border-bottom:1px solid var(--line)}
+details.faq:last-child{border-bottom:none}
+details.faq summary{
+  cursor:pointer;padding:16px 0;font-weight:600;font-size:14.5px;color:var(--ink);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;
+}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary svg{width:16px;height:16px;color:var(--ink-3);flex:none;transition:transform .25s}
+details.faq[open] summary svg{transform:rotate(45deg)}
+details.faq .faq-body{padding:0 0 18px;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+details.faq .faq-body code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:4px}
+
+footer{padding:40px 0 50px;text-align:center;color:var(--ink-3);font-size:12.5px;line-height:1.8}
+
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:100;
+  background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:13.5px;
+  box-shadow:var(--shadow-l);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  display:flex;align-items:center;gap:9px;max-width:90vw;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px;flex:none}
+
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  .hero{padding:38px 0 20px}
+  .hero p{font-size:15px}
+  .card{padding:22px 18px}
+  .grid-3,.adv-body,.dl-grid{grid-template-columns:1fr}
+  .key-row{flex-direction:column}
+  .toggle-eye{width:100%;height:42px}
+  .privacy-pill span{display:none}
+  .gh-link{width:32px;padding:0;justify-content:center}
+  .gh-link span{display:none}
+  .map-box{height:300px}
+  .actions .btn-primary{min-width:0;width:100%}
+  .flow i{display:none}
+  .flow{gap:8px}
+  .flow span{font-size:12px;padding:7px 11px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+      航迹开雾
+      <small>Flight2Fog</small>
+    </div>
+    <div class="top-right">
+      <a class="gh-link" href="https://github.com/paventyang/Flight2Fog" target="_blank" rel="noopener noreferrer" title="在 GitHub 查看源码" aria-label="在 GitHub 查看源码">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <div class="privacy-pill" title="加密与导出全部在本机完成，页面不含统计或第三方脚本">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>加密在本机 · 无统计</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 2"/></svg>
+      查询 → 加密 → 下载，约 10 秒
+    </div>
+    <h1>把飞行轨迹<br>变成<em>一条连续的线</em></h1>
+    <p>通过飞常准 MCP 拉取航班的完整轨迹，在本机加密到 200 米间距，导出可导入世界迷雾（Fog of World）的 GPX 文件。</p>
+    <div class="flow" aria-label="处理流程">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>查询航班</span>
+      <i>→</i>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>轨迹加密</span>
+      <i>→</i>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>导出 GPX</span>
+    </div>
+  </section>
+
+  <!-- ===== 步骤 1 ===== -->
+  <section class="card" aria-labelledby="s1">
+    <h2 id="s1"><span class="num">1</span>连接飞常准 <span class="hint">Key 只在本次查询中转发，不写入日志</span></h2>
+    <p class="sub">在飞常准 MCP 控制台创建密钥后填入下方。查询由本站的同源接口转发给飞常准（不存储、不记日志），轨迹加密与 GPX 生成仍完全在你的浏览器里完成。</p>
+
+    <div class="field">
+      <label for="apiKey">MCP 密钥 <span class="opt">必填</span></label>
+      <div class="key-row">
+        <input type="password" id="apiKey" placeholder="粘贴你的 MCP Key" autocomplete="off" spellcheck="false">
+        <button type="button" class="toggle-eye" id="toggleEye" aria-label="显示或隐藏密钥">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <p class="help">还没有 Key？前往 <a href="https://app.variflight.com/html/mcp/" target="_blank" rel="noopener noreferrer">飞常准 MCP 控制台</a> 创建。</p>
+    </div>
+
+    <label class="remember">
+      <input type="checkbox" id="rememberKey">
+      <span>在这台设备上记住 Key（存入浏览器 localStorage，仅本机可见；公共电脑请勿勾选）</span>
+    </label>
+
+    <details class="adv">
+      <summary>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        高级选项
+      </summary>
+      <div class="adv-body">
+        <div class="field">
+          <label for="step">加密间距 <span class="opt">米</span></label>
+          <select id="step">
+            <option value="200" selected>200 米（推荐，平衡体积）</option>
+            <option value="100">100 米（更精细，文件翻倍）</option>
+            <option value="500">500 米（更轻量）</option>
+          </select>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===== 步骤 2 ===== -->
+  <section class="card" aria-labelledby="s2">
+    <h2 id="s2"><span class="num">2</span>查询轨迹 <span class="hint">四项任一不符都查不到</span></h2>
+    <p class="sub">航班号、出发机场、到达机场、日期，这四项合起来才能唯一确定一班航班。机场可输入中文、拼音或英文名模糊搜索，选中后自动填入 <b>三字码</b>；也可直接手填三字码，日期填航班 <b>实际起飞那天</b>。</p>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="fnum">航班号</label>
+        <input type="text" id="fnum" placeholder="MU5107" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
+        <p class="help">航司二字码 + 数字，如 MU5107</p>
+      </div>
+      <div class="field">
+        <label for="dep">出发机场</label>
+        <div class="ac-wrap">
+          <input type="text" id="dep" placeholder="中文 / 拼音 / 三字码，如 重庆" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
+          <ul class="ac-list" id="depList" hidden></ul>
+        </div>
+        <p class="help" id="depHelp">输入中文、拼音或英文模糊搜索，选中后自动填入三字码</p>
+      </div>
+      <div class="field">
+        <label for="arr">到达机场</label>
+        <div class="ac-wrap">
+          <input type="text" id="arr" placeholder="中文 / 拼音 / 三字码，如 首都" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
+          <ul class="ac-list" id="arrList" hidden></ul>
+        </div>
+        <p class="help" id="arrHelp">输入中文、拼音或英文模糊搜索，选中后自动填入三字码</p>
+      </div>
+    </div>
+    <div class="field" style="max-width:280px">
+      <label for="dateBtn">航班日期</label>
+      <div class="dp" id="dp">
+        <button type="button" class="dp-trigger" id="dateBtn" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+          <span id="dateLabel">选择日期</span>
+          <svg class="dp-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <input type="hidden" id="date" value="">
+        <div class="dp-pop" id="datePop" role="dialog" aria-label="选择航班日期" hidden>
+          <div class="dp-head">
+            <button type="button" class="dp-nav" id="dpPrev" aria-label="上个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+            <div class="dp-title" id="dpTitle">—</div>
+            <button type="button" class="dp-nav" id="dpNext" aria-label="下个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="dp-grid" id="dpGrid"></div>
+          <div class="dp-foot">
+            <button type="button" id="dpToday">选择今天</button>
+            <button type="button" id="dpClose">关闭</button>
+          </div>
+        </div>
+      </div>
+      <p class="help">格式 yyyy-MM-dd，选实际起飞日；凌晨跨零点起飞的按前一天算</p>
+    </div>
+
+    <div class="tips">
+      <div class="tip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div><b>不知道航班号和机场码？</b>打开航旅纵横 → 找到这趟行程 → 进入行程详情，<b>点击机场名称</b>就能看到对应的三字码；航班号在行程卡片上。</div>
+      </div>
+      <div class="tip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M9 10h5a2 2 0 0 1 0 4H9"/></svg>
+        <div><b>额度查询：</b>每次查询消耗一次飞常准 MCP 额度。剩余额度与调用记录可在 <a href="https://cmcp.variflight.com/" target="_blank" rel="noopener noreferrer">cmcp.variflight.com</a> 查看。</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="queryBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span id="queryBtnText">查询并生成 GPX</span>
+      </button>
+      <button class="btn btn-ghost" id="resetBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 7 0 1 0 9-7 9.7 9.7 0 0 0-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>
+        清空
+      </button>
+    </div>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== 步骤 3 ===== -->
+  <section class="card" id="resultSection" aria-labelledby="s3">
+    <h2 id="s3"><span class="num">3</span>导出结果</h2>
+    <p class="sub">可直接下载加密后的 GPX，也可以先检查轨迹质量。</p>
+
+    <div class="result-head">
+      <div class="result-title">
+        <span id="rFnum">—</span><span class="route" id="rRoute">—</span>
+        <div class="date" id="rDate"></div>
+      </div>
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>轨迹已生成</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">轨迹点数</div><div class="v"><span id="statPoints">0</span><small>个</small></div></div>
+      <div class="stat"><div class="k">航程</div><div class="v"><span id="statDist">—</span><small>km</small></div></div>
+      <div class="stat"><div class="k">飞行时间</div><div class="v"><span id="statTime">—</span></div></div>
+      <div class="stat"><div class="k">巡航高度</div><div class="v"><span id="statAlt">—</span><small>原始值</small></div></div>
+    </div>
+
+    <div class="chart-box">
+      <div class="cb-title"><span>高度剖面</span><span>高度为飞常准原始值，官方未标注单位</span></div>
+      <canvas id="chart"></canvas>
+    </div>
+
+    <div class="map-box">
+      <div id="map"></div>
+      <div class="map-note">轨迹为等经纬度投影示意，实际形状以地图软件中的 GPX 为准</div>
+    </div>
+
+    <div class="dl-grid">
+      <div class="dl-card featured">
+        <div class="dl-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          加密版 GPX
+        </div>
+        <p class="dl-desc">按 <span id="dlStep">200</span> 米间距插值，所有相邻点间距远低于世界迷雾 10 公里的丢弃阈值，导入后是连续轨迹。</p>
+        <div class="dl-meta"><span id="dlMeta">—</span></div>
+        <button class="btn btn-primary" id="downloadBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          下载加密 GPX
+        </button>
+      </div>
+      <div class="dl-card">
+        <div class="dl-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          原始轨迹 GPX
+        </div>
+        <p class="dl-desc">原始采样点，适合在 Google Earth、QGIS 中查看完整数据。点间距通常超过 10 公里，直接导入世界迷雾会显示为离散点。</p>
+        <div class="dl-meta"><span id="dlMetaRaw">—</span></div>
+        <button class="btn btn-ghost" id="downloadRawBtn" type="button">下载原始 GPX</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== KML 转换 ===== -->
+  <section class="card" aria-labelledby="sKml">
+    <h2 id="sKml"><span class="num">⇄</span>KML 转 GPX <span class="hint">已有轨迹文件时走这条</span></h2>
+    <p class="sub">手里已经有 KML 轨迹（飞行记录 App、Google Earth、Flightradar24 等导出的），可直接在这里转成 GPX。要不要轨迹加密，自己选：<b>直接转换</b>保持原始采样点，<b>轨迹加密后转换</b>按固定间距插值补点，相邻点间距远低于世界迷雾 10 公里的丢弃阈值。</p>
+
+    <div class="kml-drop" id="kmlDrop" role="button" tabindex="0" aria-label="选择或拖入 KML 文件">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5-5 5 5"/><path d="M12 5v12"/></svg>
+      <div class="kd-t">把 KML 文件拖到这里，或点击选择</div>
+      <div class="kd-s" id="kmlFileName">支持 .kml / .xml · 只读本地文件，不上传</div>
+    </div>
+    <input type="file" id="kmlFile" accept=".kml,.xml,application/vnd.google-earth.kml+xml" hidden>
+    <p class="help">识别 &lt;LineString&gt; 里的坐标与 &lt;gx:Track&gt; 的 when / coord；一条文件里有多段轨迹时可以切换。</p>
+
+    <div class="kml-bar">
+      <div class="field">
+        <label>输出方式</label>
+        <div class="seg" role="radiogroup" aria-label="输出方式">
+          <label><input type="radio" name="kmlMode" value="raw"><span>直接转换</span></label>
+          <label><input type="radio" name="kmlMode" value="dense" checked><span>轨迹加密后转换</span></label>
+        </div>
+      </div>
+      <div class="field" id="kmlStepRow">
+        <label for="kmlStep">加密间距 <span class="opt">米</span></label>
+        <select id="kmlStep">
+          <option value="200" selected>200 米（推荐）</option>
+          <option value="100">100 米（更精细）</option>
+          <option value="500">500 米（更轻量）</option>
+        </select>
+      </div>
+      <div class="field" id="kmlTrackRow" hidden>
+        <label for="kmlTrackSel">选择轨迹</label>
+        <select id="kmlTrackSel"></select>
+      </div>
+      <button class="btn btn-primary" id="kmlDl" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        <span id="kmlDlText">下载加密 GPX</span>
+      </button>
+    </div>
+
+    <div class="status" id="kmlStatus" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== 说明 ===== -->
+  <section class="card" aria-labelledby="s4">
+    <h2 id="s4"><span class="num">?</span>使用说明</h2>
+    <p class="sub">几个会影响结果的关键点。</p>
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="ii-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          隐私边界
+        </div>
+        <span class="tag">本地计算</span>
+        <p>GPX 生成、加密、下载全部在你的浏览器里完成，文件不经过任何服务器。</p>
+        <p>唯一的网络请求是查询轨迹：经本站同源接口转发给飞常准，Key 随请求传出后即丢弃，不写日志、不落库。本页不含统计脚本或第三方 JS。</p>
+      </div>
+      <div class="info-item">
+        <div class="ii-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+          为什么要轨迹加密
+        </div>
+        <span class="tag">10 km 阈值</span>
+        <p>世界迷雾会忽略相邻两点间距超过 10 公里的轨迹段。飞常准原始轨迹是抽稀过的，平均间距约 10 公里，直接导入会变成一串散点。</p>
+        <p>按固定间距插值补点后，整条航线都能被识别为连续路径。</p>
+      </div>
+      <div class="info-item">
+        <div class="ii-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          坐标系说明
+        </div>
+        <span class="tag">WGS-84</span>
+        <p>飞常准返回的是 WGS-84 坐标。中国境内地图使用 GCJ-02，两者有数百米偏移。</p>
+        <p>世界迷雾支持两种坐标系，导入后的偏移属于正常现象，在航线尺度下几乎看不出来。</p>
+      </div>
+      <div class="info-item">
+        <div class="ii-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          数据说明
+        </div>
+        <span class="tag">原始值</span>
+        <p>高度、速度为飞常准原始字段，官方未标注单位，本页不做换算。</p>
+        <p>地面滑行段的高度为 0 可能代表无数据而非真实海拔，生成 GPX 时这些点不写入 <code style="font-size:12px">ele</code>，避免剖面图出现假落差。</p>
+      </div>
+      <div class="info-item">
+        <div class="ii-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          导入世界迷雾
+        </div>
+        <span class="tag">导入步骤</span>
+        <p>把下载到的 <code style="font-size:12px">.gpx</code> 传到手机（隔空投送、文件传输助手、网盘均可），用世界迷雾打开该文件，或在应用内的导入入口里选择它。</p>
+        <p>加密版与原始版可以分别导入；已经点亮过的区域不会重复计算。</p>
+      </div>
+      <div class="info-item">
+        <div class="ii-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>
+          已经有 KML 轨迹
+        </div>
+        <span class="tag">第二条入口</span>
+        <p>从其他 App 导出过 KML 的，不必再查飞常准：用上方「KML 转 GPX」即可，直接转换保留原始点，轨迹加密后转换补点，同样不消耗额度。</p>
+        <p>支持 LineString 与 gx:Track，一条文件里有多段轨迹时可以切换。</p>
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <details class="faq">
+        <summary>为什么查询会失败？<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <div class="faq-body">常见原因：Key 填错或已失效（401）、账号额度不足（403）、航班四要素不匹配（返回空轨迹）、日期晚于今天（尚未起飞没有轨迹）。页面会把飞常准返回的状态码直接显示出来，便于定位。</div>
+      </details>
+      <details class="faq">
+        <summary>Key 会被保存吗？<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <div class="faq-body">默认不保存，刷新页面即清空。只有勾选“记住 Key”后才会写入当前浏览器的 localStorage，且仅本机可读。公共电脑请不要勾选。</div>
+      </details>
+      <details class="faq">
+        <summary>把网页文件下载到本地、双击打开时查不了怎么办？<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <div class="faq-body">只有<b>自行下载 .html 后用 file:// 双击打开</b>才会遇到：此时页面会尝试连本地接口 <code>http://localhost:8787</code>，没起服务就查不了。开发调试请先运行 <code>npx wrangler dev</code>，再访问 <code>http://localhost:8787</code>；线上直接用分配的网址打开即可。</div>
+      </details>
+      <details class="faq">
+        <summary>导入世界迷雾后还有断点怎么办？<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+        <div class="faq-body">把加密间距改为 100 米重新生成。少数情况是原始数据本身缺失（如 ADS-B 信号中断），这类断点无法通过插值修复，需要在世界迷雾里用路径编辑器手动补线。</div>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  航迹开雾 Flight2Fog · 无统计、无第三方脚本<br>
+  数据来源：飞常准 VariFlight MCP · 查询消耗账号额度，请避免重复点击<br>
+  机场码表：IATA/ICAO List data available from <a href="https://github.com/ip2location/ip2location-iata-icao" target="_blank" rel="noopener noreferrer">ip2location/ip2location-iata-icao</a> (CC BY-SA 4.0)<br>
+  <a class="repo" href="https://github.com/paventyang/Flight2Fog" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    开源地址：github.com/paventyang/Flight2Fog
+  </a>
+  <div class="lic">
+    基于 <a href="https://github.com/paventyang/Flight2Fog/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> 开源 · 可自由使用、修改与分发，请保留版权与许可声明
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="airports.js"></script>
+<script>
+/* ============================================================
+   航迹开雾 · Flight2Fog
+   - 轨迹查询经同源接口 /api/track 转发（Worker 负责会话）
+   - 轨迹清洗 + 固定间距线性插值
+   - GPX 1.1 生成（原始版 + 加密版）
+   - 清洗、插值、加密、打包全在浏览器本地完成，不依赖任何外部 JS
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+const LS_KEY = 'flight2fog.apikey';
+
+let state = { raw: null, dense: null };
+
+/* ---------- 小工具 ---------- */
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtInt = n => Math.round(n).toLocaleString('zh-CN');
+const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const hhmm = ts => { const d = new Date(ts * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const isoUTC = ts => new Date(ts * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+function toast(msg) {
+  const t = $('toast');
+  t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span>' + esc(msg) + '</span>';
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ---------- 机场码表与模糊匹配 ---------- */
+const AIRPORT_DB = (window.AIRPORTS || []).map(r => ({
+  code: r[0], icao: r[1] || '', en: r[2] || '', cc: r[3] || '',
+  zh: r[4] || '', city: r[5] || '', py: (r[6] || '').toUpperCase()
+}));
+const AIRPORT_BY_CODE = new Map(AIRPORT_DB.map(a => [a.code, a]));
+
+function searchAirports(q, limit = 8) {
+  q = (q || '').trim();
+  if (!q) return [];
+  const qU = q.toUpperCase();
+  const out = [];
+  for (const a of AIRPORT_DB) {
+    let score = 0;
+    if (a.code === qU) score = 100;
+    else if (a.icao === qU) score = 70;
+    else {
+      if (a.zh && a.zh.includes(q)) score = Math.max(score, 60);
+      if (a.city && a.city.includes(q)) score = Math.max(score, 55);
+      if (a.py && a.py.includes(qU)) score = Math.max(score, 40);
+      if (a.en.toUpperCase().includes(qU)) score = Math.max(score, 30);
+    }
+    if (score > 0) out.push({ a, score });
+  }
+  out.sort((x, y) => y.score - x.score || x.a.code.localeCompare(y.a.code));
+  return out.slice(0, limit).map(x => x.a);
+}
+
+const DEFAULT_HELP = '输入中文、拼音或英文模糊搜索，选中后自动填入三字码';
+
+function attachCombo(inputId, listId, helpId) {
+  const input = $(inputId), list = $(listId), help = $(helpId);
+  let matches = [], active = -1, selected = null;
+
+  function close() { list.hidden = true; active = -1; }
+
+  function render() {
+    if (!matches.length) { close(); return; }
+    list.innerHTML = matches.map((a, i) => {
+      const title = a.zh || a.en;
+      const sub = a.zh ? `${a.city ? a.city + ' · ' : ''}${a.en}` : a.en;
+      return `<li class="ac-item${i === active ? ' active' : ''}" data-i="${i}">
+        <span class="ac-code">${esc(a.code)}</span>
+        <span class="ac-main"><span class="ac-title">${esc(title)}</span><span class="ac-sub">${esc(sub)}</span></span>
+      </li>`;
+    }).join('');
+    list.hidden = false;
+  }
+
+  function pick(a) {
+    selected = a;
+    input.value = a.code;
+    help.innerHTML = `<code>${esc(a.code)}</code> · ${esc(a.zh || a.en)}`;
+    close();
+  }
+
+  function refresh() {
+    const v = input.value.trim();
+    selected = null;
+    if (!v) { matches = []; close(); help.textContent = DEFAULT_HELP; return; }
+    matches = searchAirports(v);
+    active = matches.length ? 0 : -1;
+    render();
+  }
+
+  input.addEventListener('input', debounce(refresh, 120));
+
+  input.addEventListener('keydown', e => {
+    if (list.hidden) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (matches.length) { active = (active + 1) % matches.length; render(); }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (matches.length) { active = (active - 1 + matches.length) % matches.length; render(); }
+    } else if (e.key === 'Enter') {
+      if (active >= 0) { e.preventDefault(); e.stopPropagation(); pick(matches[active]); }
+    } else if (e.key === 'Escape') { close(); }
+  });
+
+  list.addEventListener('mousedown', e => {
+    const li = e.target.closest('.ac-item');
+    if (!li) return;
+    e.preventDefault();
+    pick(matches[+li.dataset.i]);
+  });
+
+  input.addEventListener('blur', () => {
+    // 手填三位码且码表存在时，自动匹配并回填提示
+    const v = input.value.trim().toUpperCase();
+    if (/^[A-Z]{3}$/.test(v) && AIRPORT_BY_CODE.has(v)) pick(AIRPORT_BY_CODE.get(v));
+  });
+
+  document.addEventListener('click', e => {
+    if (!input.closest('.ac-wrap').contains(e.target)) close();
+  });
+
+  return {
+    code() { return selected ? selected.code : input.value.trim().toUpperCase(); },
+    reset() { selected = null; input.value = ''; matches = []; close(); help.textContent = DEFAULT_HELP; }
+  };
+}
+
+const depCombo = attachCombo('dep', 'depList', 'depHelp');
+const arrCombo = attachCombo('arr', 'arrList', 'arrHelp');
+
+const ICONS = {
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  ok:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  err:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+};
+function setStatus(kind, html) {
+  const s = $('status');
+  s.className = 'status show ' + kind;
+  s.innerHTML = (ICONS[kind] || ICONS.info) + '<div>' + html + '</div>';
+}
+function hideStatus() { $('status').className = 'status'; }
+function setBusy(on) {
+  $('queryBtn').disabled = on;
+  $('queryBtnText').textContent = on ? '查询中…' : '查询并生成 GPX';
+}
+
+/* ---------- 日期选择器 ---------- */
+const dp = { view: null, sel: '' };
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+function parseYmd(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+
+function renderDP() {
+  if (!dp.view) dp.view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const today = ymd(new Date());
+  $('dpTitle').textContent = `${dp.view.getFullYear()}年${dp.view.getMonth() + 1}月`;
+
+  const grid = $('dpGrid');
+  grid.innerHTML = '';
+  const first = new Date(dp.view.getFullYear(), dp.view.getMonth(), 1);
+  const lead = (first.getDay() + 6) % 7;                       // 周一为一周起点
+  const total = new Date(dp.view.getFullYear(), dp.view.getMonth() + 1, 0).getDate();
+
+  for (let i = 0; i < lead; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dp-day mute'; b.disabled = true;
+    grid.append(b);
+  }
+  for (let d = 1; d <= total; d++) {
+    const val = `${dp.view.getFullYear()}-${pad2(dp.view.getMonth() + 1)}-${pad2(d)}`;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dp-day'; b.textContent = d; b.dataset.val = val;
+    if (val === today) b.classList.add('today');
+    if (val === dp.sel) b.classList.add('sel');
+    if (val > today) { b.classList.add('future'); b.disabled = true; }
+    grid.append(b);
+  }
+}
+
+function setDate(value) {
+  dp.sel = value || ymd(new Date());   // 永远有值，默认就是当日
+  $('date').value = dp.sel;
+  const btn = $('dateBtn');
+  if (dp.sel) {
+    $('dateLabel').textContent = dp.sel;
+    btn.classList.add('filled');
+  } else {
+    $('dateLabel').textContent = '选择日期';
+    btn.classList.remove('filled');
+  }
+  const base = parseYmd(dp.sel) || new Date();
+  dp.view = new Date(base.getFullYear(), base.getMonth(), 1);
+  renderDP();
+}
+
+function openDP() {
+  $('datePop').hidden = false;
+  $('dateBtn').setAttribute('aria-expanded', 'true');
+  renderDP();
+}
+function closeDP() {
+  $('datePop').hidden = true;
+  $('dateBtn').setAttribute('aria-expanded', 'false');
+}
+
+$('dateBtn').onclick = () => { $('datePop').hidden ? openDP() : closeDP(); };
+$('dpPrev').onclick = () => { dp.view.setMonth(dp.view.getMonth() - 1); renderDP(); };
+$('dpNext').onclick = () => { dp.view.setMonth(dp.view.getMonth() + 1); renderDP(); };
+$('dpToday').onclick = () => { setDate(ymd(new Date())); closeDP(); };
+$('dpClose').onclick = closeDP;
+$('dpGrid').onclick = e => {
+  const b = e.target.closest('.dp-day');
+  if (!b || b.disabled || !b.dataset.val) return;
+  setDate(b.dataset.val);
+  closeDP();
+};
+document.addEventListener('click', e => {
+  if (!$('dp').contains(e.target)) closeDP();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDP(); });
+
+/* ---------- 密钥显隐 / 记住 Key ---------- */
+$('toggleEye').onclick = () => {
+  const i = $('apiKey');
+  i.type = i.type === 'password' ? 'text' : 'password';
+};
+$('rememberKey').onchange = e => {
+  const v = $('apiKey').value.trim();
+  if (e.target.checked) {
+    if (!v) { e.target.checked = false; toast('请先填写 Key'); return; }
+    localStorage.setItem(LS_KEY, v);
+    toast('已在这台设备上记住 Key');
+  } else {
+    localStorage.removeItem(LS_KEY);
+    toast('已清除保存的 Key');
+  }
+};
+(function initKey() {
+  const saved = localStorage.getItem(LS_KEY);
+  if (saved) { $('apiKey').value = saved; $('rememberKey').checked = true; }
+})();
+
+/* ---------- 查询接口（同源 Worker 转发） ---------- */
+const API_PATH = '/api/track';
+const API_BASE = location.protocol === 'file:' ? 'http://localhost:8787' : '';
+
+async function queryTrack(key, fnum, dep, arr, date) {
+  let res;
+  try {
+    res = await fetch(API_BASE + API_PATH, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key, fnum, dep, arr, date, isFull: 1 })
+    });
+  } catch (e) {
+    throw new Error('连不上接口：' + API_BASE + API_PATH + '。本地调试请先运行 npx wrangler dev，并通过 http://localhost:8787 打开本页。');
+  }
+
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  if (!data) throw new Error('HTTP ' + res.status + '：接口返回无法解析。');
+
+  if (!data.ok) {
+    if (data.code === 'AUTH') throw new Error('401：密钥无效或已失效，请到飞常准控制台核对。');
+    if (data.code === 'ORIGIN') throw new Error('403：当前来源未被接口放行，请检查 Worker 里的来源白名单。');
+    if (data.code === 'NO_KEY') throw new Error('请先填写 MCP 密钥。');
+    if (data.code === 'BAD_PARAMS') throw new Error('航班号、出发、到达、日期四项都要填齐。');
+    throw new Error('查询失败（' + (data.code || res.status) + '）：' + (data.message || '未知错误'));
+  }
+  return data.result;
+}
+
+/* ---------- 解析轨迹 ---------- */
+function extractLines(result) {
+  if (!result) return null;
+  const texts = (result.content || []).filter(c => c.type === 'text').map(c => c.text);
+  for (const t of texts) {
+    const s = t.indexOf('{');
+    if (s < 0) continue;
+    try {
+      const obj = JSON.parse(t.slice(s));
+      const item = obj.item || obj;
+      if (Array.isArray(item.lines)) return item;
+    } catch (_) {}
+  }
+  if (result.structuredContent) {
+    const sc = result.structuredContent;
+    const item = sc.item || sc;
+    if (Array.isArray(item.lines)) return item;
+  }
+  return null;
+}
+
+const haversine = (a, b) => {
+  const R = 6371000, rad = Math.PI / 180;
+  const lat1 = a.lat * rad, lat2 = b.lat * rad;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+
+function toPoints(item) {
+  const pts = item.lines.map(p => ({
+    lat: p.lat, lon: p.lng, h: Number(p.height) || 0, ts: Number(p.updatetime)
+  })).sort((a, b) => a.ts - b.ts);
+
+  // 剔除明显回跳点：与前后两点相比，纬度/经度出现物理上不可能的倒退
+  const clean = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], prev = clean[clean.length - 1], next = pts[i + 1];
+    if (prev && next) {
+      const dPrev = haversine(prev, p), dNext = haversine(p, next), dSkip = haversine(prev, next);
+      if (dPrev > 5000 && dNext > 5000 && dSkip < dPrev * 0.5 && dSkip < dNext * 0.5) continue;
+    }
+    clean.push(p);
+  }
+  return clean;
+}
+
+function densify(pts, stepM) {
+  const out = [{ ...pts[0] }];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const seg = haversine(a, b);
+    const n = Math.max(1, Math.ceil(seg / stepM));
+    for (let k = 1; k <= n; k++) {
+      const t = k / n;
+      const ah = a.h, bh = b.h;
+      const h = (ah === 0 && bh === 0) ? 0 : ah + (bh - ah) * t;
+      out.push({
+        lat: a.lat + (b.lat - a.lat) * t,
+        lon: a.lon + (b.lon - a.lon) * t,
+        h,
+        ts: a.ts + (b.ts - a.ts) * t
+      });
+    }
+  }
+  return out;
+}
+
+const totalDistance = pts => pts.slice(1).reduce((s, p, i) => s + haversine(pts[i], p), 0);
+
+/* ---------- 渲染结果 ---------- */
+function render(raw, dense) {
+  $('rFnum').textContent = $('fnum').value.toUpperCase();
+  $('rRoute').textContent = $('dep').value.toUpperCase() + ' → ' + $('arr').value.toUpperCase();
+  $('rDate').textContent = $('date').value + ' · ' + hhmm(raw[0].ts) + ' 起飞';
+  $('statPoints').textContent = fmtInt(dense.length);
+  $('statDist').textContent = (totalDistance(raw) / 1000).toFixed(0);
+  const mins = Math.round((raw[raw.length - 1].ts - raw[0].ts) / 60);
+  $('statTime').textContent = Math.floor(mins / 60) + ' 小时 ' + (mins % 60) + ' 分';
+  const hs = raw.map(p => p.h).filter(h => h > 0);
+  $('statAlt').textContent = hs.length ? Math.round(Math.max(...hs)).toLocaleString('zh-CN') : '—';
+
+  const step = parseInt($('step').value, 10);
+  $('dlStep').textContent = step;
+  $('dlMeta').textContent = `${fmtInt(dense.length)} 点 · 约 ${(dense.length * 100 / 1024).toFixed(0)} KB`;
+  $('dlMetaRaw').textContent = `${fmtInt(raw.length)} 点 · 原始采样`;
+
+  $('resultSection').classList.add('show');
+  drawChart(raw);
+  drawMap(raw);
+}
+
+/* ---------- 高度剖面 ---------- */
+function drawChart(pts) {
+  const c = $('chart'), ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth || 600, H = 220;
+  c.width = W * dpr; c.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const hs = pts.map(p => p.h);
+  const hmax = Math.max(...hs) * 1.12 || 1;
+  const t0 = pts[0].ts, t1 = pts[pts.length - 1].ts;
+  const PL = 46, PR = 14, PT = 12, PB = 26;
+  const x = t => PL + (t - t0) / Math.max(1, t1 - t0) * (W - PL - PR);
+  const y = h => H - PB - h / hmax * (H - PT - PB);
+
+  ctx.font = '11px ui-monospace,Consolas,monospace';
+  ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1;
+  ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const hv = hmax * i / 4, yy = y(hv);
+    ctx.beginPath(); ctx.moveTo(PL, yy); ctx.lineTo(W - PR, yy); ctx.stroke();
+    ctx.fillText(fmtInt(hv), PL - 8, yy);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let i = 0; i <= 4; i++) {
+    const tv = t0 + (t1 - t0) * i / 4;
+    ctx.fillText(hhmm(tv), x(tv), H - PB + 7);
+  }
+
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(x(p.ts), y(p.h)) : ctx.moveTo(x(p.ts), y(p.h)));
+  ctx.lineTo(x(t1), H - PB); ctx.lineTo(x(t0), H - PB); ctx.closePath();
+  const grad = ctx.createLinearGradient(0, PT, 0, H - PB);
+  grad.addColorStop(0, 'rgba(30,58,138,.32)');
+  grad.addColorStop(1, 'rgba(30,58,138,.02)');
+  ctx.fillStyle = grad; ctx.fill();
+
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(x(p.ts), y(p.h)) : ctx.moveTo(x(p.ts), y(p.h)));
+  ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+}
+
+/* ---------- 轨迹示意地图 ---------- */
+function drawMap(pts) {
+  const box = $('map');
+  let cv = box.querySelector('canvas');
+  if (!cv) { cv = document.createElement('canvas'); box.appendChild(cv); }
+  const ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth, H = box.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+  const pad = 50;
+  const scale = Math.min((W - pad * 2) / (maxLon - minLon || 1), (H - pad * 2) / (maxLat - minLat || 1));
+  const ox = (W - (maxLon - minLon) * scale) / 2 - minLon * scale;
+  const oy = (H - (maxLat - minLat) * scale) / 2 + maxLat * scale;
+  const X = lon => ox + lon * scale;
+  const Y = lat => oy - lat * scale;
+
+  ctx.fillStyle = '#EEF2F7'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1;
+  const g = Math.max(24, Math.min(80, W / 12));
+  for (let gx = 0; gx < W; gx += g) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+  for (let gy = 0; gy < H; gy += g) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(X(p.lon), Y(p.lat)) : ctx.moveTo(X(p.lon), Y(p.lat)));
+  ctx.strokeStyle = 'rgba(30,58,138,.16)'; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 2.5; ctx.stroke();
+
+  const A = pts[0], B = pts[pts.length - 1];
+  ctx.beginPath(); ctx.arc(X(A.lon), Y(A.lat), 6, 0, Math.PI * 2); ctx.fillStyle = '#15803D'; ctx.fill();
+  ctx.beginPath(); ctx.arc(X(B.lon), Y(B.lat), 6, 0, Math.PI * 2); ctx.fillStyle = '#EA580C'; ctx.fill();
+  ctx.font = '600 12px ' + getComputedStyle(document.body).fontFamily;
+  ctx.fillStyle = '#0F172A';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText($('dep').value.toUpperCase() + ' 出发', X(A.lon) + 10, Y(A.lat));
+  ctx.fillText($('arr').value.toUpperCase() + ' 到达', X(B.lon) + 10, Y(B.lat));
+}
+
+/* ---------- GPX 生成 ---------- */
+function buildGPX(pts, step, densified) {
+  const name = `${$('fnum').value.toUpperCase()} ${$('dep').value.toUpperCase()}-${$('arr').value.toUpperCase()} ${$('date').value}`;
+  const rows = pts.map(p => {
+    let s = `      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}">`;
+    if (p.h > 0) s += `<ele>${p.h.toFixed(0)}</ele>`;
+    return s + `<time>${isoUTC(p.ts)}</time></trkpt>`;
+  });
+  const desc = densified ? `按 ${step} 米间距加密，适用于世界迷雾（Fog of World）导入` : '飞常准原始采样点';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Flight2Fog - VariFlight MCP"
+     xmlns="http://www.topografix.com/GPX/1/1"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>${esc(name)}</name>
+    <desc>${esc(desc)}</desc>
+    <time>${isoUTC(pts[0].ts)}</time>
+  </metadata>
+  <trk>
+    <name>${esc(name)}</name>
+    <type>flight</type>
+    <trkseg>
+${rows.join('\n')}
+    </trkseg>
+  </trk>
+</gpx>
+`;
+}
+
+function download(text, filename) {
+  const blob = new Blob([text], { type: 'application/gpx+xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+const fileBase = suffix => `${$('fnum').value.toUpperCase()}_${$('dep').value.toUpperCase()}-${$('arr').value.toUpperCase()}_${$('date').value}${suffix}`;
+
+$('downloadBtn').onclick = () => {
+  if (!state.dense) return;
+  download(buildGPX(state.dense, parseInt($('step').value, 10), true), fileBase('_fog.gpx'));
+  toast('加密版 GPX 已开始下载');
+};
+$('downloadRawBtn').onclick = () => {
+  if (!state.raw) return;
+  download(buildGPX(state.raw, 0, false), fileBase('.gpx'));
+  toast('原始 GPX 已开始下载');
+};
+
+/* ============================================================
+   KML → 加密 GPX（独立的第二条入口，不经过飞常准接口）
+   - 支持 <LineString><coordinates> 与 <gx:Track> 的 when/coord
+   - 同样按固定间距线性插值，输出 GPX 1.1
+   ============================================================ */
+const kml = { tracks: [], raw: null, dense: null, name: '' };
+
+function setKmlStatus(kind, html) {
+  const s = $('kmlStatus');
+  s.className = 'status show ' + kind;
+  s.innerHTML = (ICONS[kind] || ICONS.info) + '<div>' + html + '</div>';
+}
+function hideKmlStatus() { $('kmlStatus').className = 'status'; }
+
+const numOrNull = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
+
+/* "lon,lat[,alt]" 以空白分隔 → 点数组 */
+function parseKmlCoords(text) {
+  return String(text || '').trim().split(/\s+/).map(chunk => {
+    const p = chunk.split(',');
+    if (p.length < 2) return null;
+    const lon = numOrNull(p[0]), lat = numOrNull(p[1]);
+    if (lat === null || lon === null) return null;
+    if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+    return { lat, lon, h: p.length > 2 ? numOrNull(p[2]) : null, ts: null };
+  }).filter(Boolean);
+}
+
+function parseKml(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) {
+    throw new Error('KML 解析失败：文件不是合法 XML，可能下载不完整或已被截断。');
+  }
+  const all = Array.from(doc.getElementsByTagName('*'));
+  const tracks = [];
+
+  // gx:Track：when 与 coord 一一对应
+  all.filter(el => el.localName === 'Track').forEach(tr => {
+    const whens = Array.from(tr.children).filter(c => c.localName === 'when')
+      .map(c => numOrNull(Date.parse(c.textContent.trim()) / 1000));
+    const coords = Array.from(tr.children).filter(c => c.localName === 'coord');
+    const pts = coords.map((c, i) => {
+      const p = c.textContent.trim().split(/\s+/);
+      const lon = numOrNull(p[0]), lat = numOrNull(p[1]);
+      if (lat === null || lon === null) return null;
+      const w = whens[i];
+      return { lat, lon, h: numOrNull(p[2]), ts: (w === null || !Number.isFinite(w)) ? null : Math.round(w) };
+    }).filter(Boolean);
+    if (pts.length > 1) tracks.push({ pts, kind: 'gx:Track' });
+  });
+
+  // 普通 LineString
+  all.filter(el => el.localName === 'coordinates' && el.parentNode && el.parentNode.localName === 'LineString').forEach(el => {
+    const pts = parseKmlCoords(el.textContent);
+    if (pts.length > 1) tracks.push({ pts, kind: 'LineString' });
+  });
+
+  // 点最多的一条排前面，便于默认选中
+  return tracks.sort((a, b) => b.pts.length - a.pts.length);
+}
+
+function densifyK(pts, stepM) {
+  const out = [pts[0]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const n = Math.max(1, Math.ceil(haversine(a, b) / stepM));
+    for (let k = 1; k <= n; k++) {
+      const t = k / n;
+      const h = (a.h === null && b.h === null) ? null : (a.h ?? 0) + ((b.h ?? a.h ?? 0) - (a.h ?? 0)) * t;
+      const ts = (a.ts === null || b.ts === null) ? null : Math.round(a.ts + (b.ts - a.ts) * t);
+      out.push({ lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t, h, ts });
+    }
+  }
+  return out;
+}
+
+function maxGapOf(pts) {
+  let m = 0;
+  for (let i = 1; i < pts.length; i++) m = Math.max(m, haversine(pts[i - 1], pts[i]));
+  return m;
+}
+
+function buildGPXK(pts, step, name, dense) {
+  const rows = pts.map(p => {
+    let s = `      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}">`;
+    if (p.h !== null) s += `<ele>${Math.round(p.h)}</ele>`;
+    if (p.ts !== null) s += `<time>${isoUTC(p.ts)}</time>`;
+    return s + '</trkpt>';
+  });
+  const first = pts.find(p => p.ts !== null);
+  const metaTime = first ? `    <time>${isoUTC(first.ts)}</time>\n` : '';
+  const desc = dense
+    ? `KML 转换，按 ${step} 米间距加密，适用于世界迷雾（Fog of World）导入`
+    : 'KML 转换，保留原始采样点';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Flight2Fog - KML Converter"
+     xmlns="http://www.topografix.com/GPX/1/1"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>${esc(name)}</name>
+    <desc>${esc(desc)}</desc>
+${metaTime}  </metadata>
+  <trk>
+    <name>${esc(name)}</name>
+    <type>flight</type>
+    <trkseg>
+${rows.join('\n')}
+    </trkseg>
+  </trk>
+</gpx>
+`;
+}
+
+function kmlBaseName() {
+  const base = (kml.name || '').replace(/\.(kml|xml)$/i, '').trim();
+  return (base || 'flight').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
+}
+
+function kmlMode() {
+  const el = document.querySelector('input[name="kmlMode"]:checked');
+  return el ? el.value : 'dense';
+}
+
+function syncKmlMode() {
+  const dense = kmlMode() === 'dense';
+  $('kmlStepRow').hidden = !dense;
+  $('kmlDlText').textContent = dense ? '下载加密 GPX' : '下载 GPX';
+}
+
+function applyKml(idx) {
+  const t = kml.tracks[idx];
+  if (!t) return;
+  const dense = kmlMode() === 'dense';
+  const step = parseInt($('kmlStep').value, 10) || 200;
+  const out = dense ? densifyK(t.pts, step) : t.pts.map(p => ({ ...p }));
+  kml.raw = t.pts;
+  kml.dense = out;
+
+  const dist = totalDistance(t.pts) / 1000;
+  const timed = t.pts.filter(p => p.ts !== null);
+  let extra = '';
+  if (timed.length > 1) {
+    const mins = Math.round((timed[timed.length - 1].ts - timed[0].ts) / 60);
+    extra = `，时间跨度 ${Math.floor(mins / 60)} 小时 ${mins % 60} 分`;
+  } else {
+    extra = '；文件不含时间信息，GPX 只写坐标';
+  }
+
+  const gap = Math.round(maxGapOf(out));
+  const gapTxt = gap >= 1000 ? `${(gap / 1000).toFixed(0)} 公里` : `${gap} 米`;
+  $('kmlDl').disabled = false;
+
+  if (dense) {
+    setKmlStatus('ok', `加密完成：${fmtInt(t.pts.length)} 个原始点 → ${fmtInt(out.length)} 个点；航程 ${dist.toFixed(0)} 公里，最大相邻间距 ${gapTxt}${extra}。`);
+  } else if (gap > 10000) {
+    setKmlStatus('warn', `转换完成：${fmtInt(out.length)} 个点，未加密。相邻点最大间距 ${gapTxt}，超过世界迷雾 10 公里阈值，导入后会成为离散点；需要连续轨迹请选“轨迹加密后转换”。`);
+  } else {
+    setKmlStatus('ok', `转换完成：${fmtInt(out.length)} 个点，未加密；航程 ${dist.toFixed(0)} 公里，最大相邻间距 ${gapTxt}${extra}。`);
+  }
+}
+
+function convertKml(text, fileName) {
+  kml.name = fileName || '';
+  kml.tracks = []; kml.raw = null; kml.dense = null;
+  $('kmlDl').disabled = true;
+
+  const src = String(text || '').trim();
+  if (!src) { hideKmlStatus(); return; }
+
+  let tracks;
+  try { tracks = parseKml(src); }
+  catch (err) { setKmlStatus('err', esc(err.message)); return; }
+
+  if (!tracks.length) {
+    setKmlStatus('warn', '没找到可用的轨迹线。KML 里需要有 <code>&lt;LineString&gt;</code> 的 coordinates 或 <code>&lt;gx:Track&gt;</code> 的 coord；只有航点（Point）的文件转不了。');
+    return;
+  }
+
+  kml.tracks = tracks;
+  const sel = $('kmlTrackSel');
+  if (tracks.length > 1) {
+    sel.innerHTML = tracks.map((t, i) => `<option value="${i}">第 ${i + 1} 段 · ${fmtInt(t.pts.length)} 点 · ${t.kind}</option>`).join('');
+    sel.value = '0';
+    $('kmlTrackRow').hidden = false;
+  } else {
+    $('kmlTrackRow').hidden = true;
+    sel.innerHTML = '<option value="0">第 1 段</option>';
+  }
+  applyKml(0);
+}
+
+function readKmlFile(file) {
+  if (file.size > 20 * 1024 * 1024) {
+    setKmlStatus('err', '文件超过 20 MB，建议先在导出工具里精简轨迹后再转换。');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('kmlFileName').textContent = `${file.name} · ${(file.size / 1024).toFixed(0)} KB`;
+    convertKml(String(reader.result), file.name);
+  };
+  reader.onerror = () => setKmlStatus('err', '读取文件失败，请重试或换一个文件。');
+  reader.readAsText(file);
+}
+
+(function initKml() {
+  const drop = $('kmlDrop');
+  drop.onclick = () => $('kmlFile').click();
+  drop.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('kmlFile').click(); }
+  };
+  $('kmlFile').onchange = e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) readKmlFile(f);
+    e.target.value = '';
+  };
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.add('over');
+  }));
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault(); drop.classList.remove('over');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) readKmlFile(f);
+  });
+
+  document.querySelectorAll('input[name="kmlMode"]').forEach(r => {
+    r.addEventListener('change', () => {
+      syncKmlMode();
+      if (kml.tracks.length) applyKml(parseInt($('kmlTrackSel').value, 10) || 0);
+    });
+  });
+  syncKmlMode();
+
+  $('kmlStep').onchange = () => { if (kml.tracks.length) applyKml(parseInt($('kmlTrackSel').value, 10) || 0); };
+  $('kmlTrackSel').onchange = e => applyKml(parseInt(e.target.value, 10) || 0);
+  $('kmlDl').onclick = () => {
+    if (!kml.dense) return;
+    const dense = kmlMode() === 'dense';
+    const step = parseInt($('kmlStep').value, 10) || 200;
+    const suffix = dense ? '_fog.gpx' : '.gpx';
+    download(buildGPXK(kml.dense, step, kmlBaseName(), dense), kmlBaseName() + suffix);
+    toast(dense ? '加密 GPX 已开始下载' : 'GPX 已开始下载');
+  };
+})();
+
+/* ---------- 主流程 ---------- */
+async function run() {
+  const key = $('apiKey').value.trim();
+  const fnum = $('fnum').value.trim().toUpperCase();
+  const dep = depCombo.code();
+  const arr = arrCombo.code();
+  const date = $('date').value || todayLocal();
+
+  if (!key) return setStatus('err', '请先填写飞常准 MCP 密钥。');
+  if (!/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(fnum)) return setStatus('err', '航班号格式应为“航司二字码 + 数字”，例如 MU5107。');
+  if (!/^[A-Z]{3}$/.test(dep) || !/^[A-Z]{3}$/.test(arr)) return setStatus('err', '出发 / 到达机场请从下拉列表中选择，或直接填写 3 位字母三字码（如 SHA、PEK）。');
+  if (!date) return setStatus('err', '请选择航班日期。');
+  if (date > todayLocal()) return setStatus('err', '航班日期不能晚于今天，尚未起飞的航班没有轨迹。');
+
+  const step = parseInt($('step').value, 10);
+  state = { raw: null, dense: null };
+  $('resultSection').classList.remove('show');
+
+  setBusy(true);
+  try {
+    setStatus('info', '正在连接飞常准 MCP 并查询轨迹…');
+    const result = await queryTrack(key, fnum, dep, arr, date);
+    const item = extractLines(result);
+    if (!item || !item.lines || !item.lines.length) {
+      setStatus('warn', '飞常准返回了空轨迹。请核对航班号、机场三字码和日期是否完全匹配；空轨迹不代表航班取消或未执行。');
+      return;
+    }
+    setStatus('info', `拿到 ${item.lines.length} 个原始轨迹点，正在加密…`);
+    const raw = toPoints(item);
+    const dense = densify(raw, step);
+    state = { raw, dense };
+    render(raw, dense);
+    const maxGap = Math.max(...dense.slice(1).map((p, i) => haversine(dense[i], p)));
+    setStatus('ok', `完成：${fmtInt(raw.length)} 个原始点 → 加密为 ${fmtInt(dense.length)} 个点，最大相邻间距 ${Math.round(maxGap)} 米，满足世界迷雾 10 公里阈值。`);
+    $('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    setStatus('err', e.message || '查询失败，请稍后重试。');
+  } finally {
+    setBusy(false);
+  }
+}
+
+$('queryBtn').onclick = run;
+$('resetBtn').onclick = () => {
+  $('fnum').value = '';
+  depCombo.reset();
+  arrCombo.reset();
+  setDate(todayLocal());
+  $('resultSection').classList.remove('show');
+  hideStatus();
+  state = { raw: null, dense: null };
+  toast('已清空');
+};
+
+setDate(todayLocal());
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('input[type=text], input[type=password]')) {
+    e.preventDefault();
+    run();
+  }
+});
+
+window.addEventListener('resize', debounce(() => {
+  if (state.raw) { drawChart(state.raw); drawMap(state.raw); }
+}, 150));
+</script>
+</body>
+</html>

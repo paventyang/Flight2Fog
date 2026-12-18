@@ -1,0 +1,8 @@
+name = "flight2fog"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+# 静态页面目录：把 index.html 放进去即可
+[assets]
+directory = "./public"
+binding = "ASSETS"

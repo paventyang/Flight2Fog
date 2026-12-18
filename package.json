@@ -1,0 +1,13 @@
+{
+  "name": "flight2fog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "航迹开雾 Flight2Fog —— 航班轨迹转世界迷雾可用的 GPX",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}
