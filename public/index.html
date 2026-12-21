@@ -165,15 +165,27 @@ input::placeholder{color:var(--ink-3)}
   background:#fff;border:1px solid var(--line);border-radius:14px;
   box-shadow:0 18px 40px -18px rgba(15,23,42,.35);padding:14px;
 }
+.dp-pop.up{top:auto;bottom:calc(100% + 8px);box-shadow:0 -18px 40px -18px rgba(15,23,42,.35)}
+.dp-pop[hidden]{display:none}
+.dp-week[hidden],.dp-grid[hidden],.dp-cells[hidden]{display:none}
 .dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.dp-title{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.dp-title{
+  display:inline-flex;align-items:center;gap:4px;
+  border:none;background:none;font:inherit;font-size:13.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;padding:3px 8px;border-radius:7px;
+  font-variant-numeric:tabular-nums;transition:background .15s,color .15s;
+}
+.dp-title:hover{background:var(--bg);color:var(--primary-2)}
+.dp-title-caret{width:11px;height:11px;opacity:.5;transition:transform .2s}
+.dp-title:hover .dp-title-caret{opacity:.9}
 .dp-nav{
   width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:#fff;
   color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0;
   transition:border-color .2s,color .2s;
 }
 .dp-nav svg{width:14px;height:14px}
-.dp-nav:hover{border-color:var(--ink-3);color:var(--ink)}
+.dp-nav:hover:not(:disabled){border-color:var(--ink-3);color:var(--ink)}
+.dp-nav:disabled{color:#CBD5E1;cursor:default;background:var(--bg);border-color:var(--line)}
 .dp-week,.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .dp-week span{font-size:11px;color:var(--ink-3);text-align:center;padding:4px 0}
 .dp-day{
@@ -184,6 +196,17 @@ input::placeholder{color:var(--ink-3)}
 .dp-day.mute,.dp-day.future{color:#CBD5E1;cursor:default}
 .dp-day.today{box-shadow:inset 0 0 0 1.5px var(--primary)}
 .dp-day.sel{background:var(--primary);color:#fff;font-weight:600;box-shadow:none}
+.dp-cells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dp-cell{
+  height:46px;border:none;background:none;border-radius:9px;font:inherit;font-size:13px;
+  color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;padding:0;
+  transition:background .15s,color .15s;
+}
+.dp-cell:hover:not(:disabled):not(.sel){background:var(--bg)}
+.dp-cell.sel{background:var(--primary);color:#fff;font-weight:600}
+.dp-cell.now{box-shadow:inset 0 0 0 1.5px var(--primary)}
+.dp-cell.sel.now{box-shadow:none}
+.dp-cell:disabled{color:#CBD5E1;cursor:default}
 .dp-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .dp-foot button{border:none;background:none;font:inherit;font-size:12.5px;color:var(--primary-2);cursor:pointer;padding:2px 4px}
 .dp-foot button:hover{text-decoration:underline}
@@ -205,6 +228,8 @@ input::placeholder{color:var(--ink-3)}
   font-size:12.5px;color:var(--warn);cursor:pointer;user-select:none;
 }
 .remember input{width:16px;height:16px;accent-color:var(--primary);cursor:pointer;margin-top:3px;flex:none}
+.remember b{display:block;font-weight:600;color:#92400E}
+.remember .rk-sub{display:block;font-size:11.5px;opacity:.85;margin-top:2px;line-height:1.5}
 
 details.adv{margin-top:18px;border-top:1px dashed var(--line-2);padding-top:16px}
 details.adv summary{
@@ -353,20 +378,30 @@ footer{padding:40px 0 50px;text-align:center;color:var(--ink-3);font-size:12.5px
   .hero{padding:38px 0 20px}
   .hero p{font-size:15px}
   .card{padding:22px 18px}
+  .card h2{flex-wrap:wrap;white-space:nowrap;row-gap:6px;margin-bottom:10px}
+  .card h2 .hint{margin-left:36px;flex:1 1 calc(100% - 36px);white-space:normal;line-height:1.45}
   .grid-3,.route-grid,.adv-body,.dl-grid{grid-template-columns:1fr}
-  .swap-btn{width:100%;height:40px;margin-top:0}
+  .swap-btn{
+    width:100%;height:38px;margin:0;border:1px dashed var(--line-2);
+    background:var(--primary-soft);color:var(--primary-2);border-radius:8px;
+  }
   .swap-btn svg{transform:rotate(90deg)}
   .swap-btn.on svg{transform:rotate(270deg)}
   .key-row{flex-direction:column}
   .toggle-eye{width:100%;height:42px}
+  .privacy-pill{padding:0 10px;height:30px}
   .privacy-pill span{display:none}
+  .privacy-pill::after{content:"本机处理";font-size:11.5px;font-weight:600;letter-spacing:.2px}
   .gh-link{width:32px;padding:0;justify-content:center}
   .gh-link span{display:none}
   .map-box{height:300px}
-  .actions .btn-primary{min-width:0;width:100%}
+  .actions{gap:10px}
+  .actions .btn-primary{min-width:0;width:auto;flex:1 1 100%}
+  .actions .btn-ghost{flex:0 0 auto;margin-left:auto;padding:0 16px}
   .flow i{display:none}
   .flow{gap:8px}
   .flow span{font-size:12px;padding:7px 11px}
+  .dp-pop{width:100%;max-width:none}
 }
 </style>
 </head>
@@ -428,7 +463,7 @@ footer{padding:40px 0 50px;text-align:center;color:var(--ink-3);font-size:12.5px
 
     <label class="remember">
       <input type="checkbox" id="rememberKey">
-      <span>在这台设备上记住 Key（存入浏览器 localStorage，仅本机可见；公共电脑请勿勾选）</span>
+      <span><b>在这台设备上记住 Key</b><span class="rk-sub">仅保存在本机浏览器，公共电脑请勿勾选</span></span>
     </label>
 
     <details class="adv">
@@ -491,12 +526,14 @@ footer{padding:40px 0 50px;text-align:center;color:var(--ink-3);font-size:12.5px
         <input type="hidden" id="date" value="">
         <div class="dp-pop" id="datePop" role="dialog" aria-label="选择航班日期" hidden>
           <div class="dp-head">
-            <button type="button" class="dp-nav" id="dpPrev" aria-label="上个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
-            <div class="dp-title" id="dpTitle">—</div>
-            <button type="button" class="dp-nav" id="dpNext" aria-label="下个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+            <button type="button" class="dp-nav" id="dpPrev" aria-label="上一个"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button type="button" class="dp-title" id="dpTitle" aria-live="polite"><span id="dpTitleText">—</span><svg class="dp-title-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button type="button" class="dp-nav" id="dpNext" aria-label="下一个"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
           </div>
-          <div class="dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="dp-week" id="dpWeek"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
           <div class="dp-grid" id="dpGrid"></div>
+          <div class="dp-cells" id="dpMonths" hidden></div>
+          <div class="dp-cells" id="dpYears" hidden></div>
           <div class="dp-foot">
             <button type="button" id="dpToday">选择今天</button>
             <button type="button" id="dpClose">关闭</button>
@@ -713,11 +750,11 @@ footer{padding:40px 0 50px;text-align:center;color:var(--ink-3);font-size:12.5px
 
 <footer>
   航迹开雾 Flight2Fog · 无统计、无第三方脚本<br>
-  数据来源：飞常准 VariFlight MCP · 查询消耗账号额度，请避免重复点击<br>
+  数据来源：飞常准 <a href="https://cmcp.variflight.com/" target="_blank" rel="noopener noreferrer">VariFlight MCP 接口</a><br>
   机场码表：IATA/ICAO List data available from <a href="https://github.com/ip2location/ip2location-iata-icao" target="_blank" rel="noopener noreferrer">ip2location/ip2location-iata-icao</a> (CC BY-SA 4.0)<br>
   <a class="repo" href="https://github.com/paventyang/Flight2Fog" target="_blank" rel="noopener noreferrer">
     <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-    开源地址：github.com/paventyang/Flight2Fog
+    本项目开源地址：github.com/paventyang/Flight2Fog
   </a>
   <div class="lic">
     基于 <a href="https://github.com/paventyang/Flight2Fog/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> 开源 · 可自由使用、修改与分发，请保留版权与许可声明
@@ -962,8 +999,8 @@ function setBusy(on) {
   $('queryBtnText').textContent = on ? '查询中…' : '查询并生成 GPX';
 }
 
-/* ---------- 日期选择器 ---------- */
-const dp = { view: null, sel: '' };
+/* ---------- 日期选择器（日 → 月 → 年 三级） ---------- */
+const dp = { view: null, sel: '', mode: 'day', yearPage: null };
 const pad2 = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
@@ -972,16 +1009,14 @@ function parseYmd(s) {
   return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
 }
 
-function renderDP() {
-  if (!dp.view) dp.view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+function renderDayGrid() {
   const today = ymd(new Date());
-  $('dpTitle').textContent = `${dp.view.getFullYear()}年${dp.view.getMonth() + 1}月`;
-
   const grid = $('dpGrid');
   grid.innerHTML = '';
-  const first = new Date(dp.view.getFullYear(), dp.view.getMonth(), 1);
+  const y = dp.view.getFullYear(), mo = dp.view.getMonth();
+  const first = new Date(y, mo, 1);
   const lead = (first.getDay() + 6) % 7;                       // 周一为一周起点
-  const total = new Date(dp.view.getFullYear(), dp.view.getMonth() + 1, 0).getDate();
+  const total = new Date(y, mo + 1, 0).getDate();
 
   for (let i = 0; i < lead; i++) {
     const b = document.createElement('button');
@@ -989,7 +1024,7 @@ function renderDP() {
     grid.append(b);
   }
   for (let d = 1; d <= total; d++) {
-    const val = `${dp.view.getFullYear()}-${pad2(dp.view.getMonth() + 1)}-${pad2(d)}`;
+    const val = `${y}-${pad2(mo + 1)}-${pad2(d)}`;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'dp-day'; b.textContent = d; b.dataset.val = val;
     if (val === today) b.classList.add('today');
@@ -997,6 +1032,77 @@ function renderDP() {
     if (val > today) { b.classList.add('future'); b.disabled = true; }
     grid.append(b);
   }
+}
+
+function renderMonths() {
+  const now = new Date();
+  const curY = now.getFullYear(), curM = now.getMonth();
+  const y = dp.view.getFullYear();
+  const sel = parseYmd(dp.sel);
+  const box = $('dpMonths');
+  box.innerHTML = '';
+  for (let m = 0; m < 12; m++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dp-cell'; b.textContent = `${m + 1}月`;
+    b.dataset.month = m;
+    if (sel && sel.getFullYear() === y && sel.getMonth() === m) b.classList.add('sel');
+    if (y === curY && m === curM) b.classList.add('now');
+    if (y > curY || (y === curY && m > curM)) b.disabled = true;
+    box.append(b);
+  }
+}
+
+function renderYears() {
+  const curY = new Date().getFullYear();
+  const sel = parseYmd(dp.sel);
+  if (dp.yearPage == null) dp.yearPage = Math.floor(dp.view.getFullYear() / 12) * 12;
+  const box = $('dpYears');
+  box.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const y = dp.yearPage + i;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dp-cell'; b.textContent = `${y}`;
+    b.dataset.year = y;
+    if (sel && sel.getFullYear() === y) b.classList.add('sel');
+    if (y === curY) b.classList.add('now');
+    if (y > curY) b.disabled = true;
+    box.append(b);
+  }
+}
+
+function renderDP() {
+  if (!dp.view) {
+    const n = new Date();
+    dp.view = new Date(n.getFullYear(), n.getMonth(), 1);
+  }
+  const isDay = dp.mode === 'day', isMonth = dp.mode === 'month';
+  $('dpWeek').hidden = !isDay;
+  $('dpGrid').hidden = !isDay;
+  $('dpMonths').hidden = !isMonth;
+  $('dpYears').hidden = dp.mode !== 'year';
+
+  if (isDay) {
+    $('dpTitleText').textContent = `${dp.view.getFullYear()}年${dp.view.getMonth() + 1}月`;
+    renderDayGrid();
+  } else if (isMonth) {
+    $('dpTitleText').textContent = `${dp.view.getFullYear()}年`;
+    renderMonths();
+  } else {
+    if (dp.yearPage == null) dp.yearPage = Math.floor(dp.view.getFullYear() / 12) * 12;
+    $('dpTitleText').textContent = `${dp.yearPage}–${dp.yearPage + 11}`;
+    renderYears();
+  }
+
+  /* 已经到「当月 / 当年 / 含今年的那一页」时，向前一档不必再走 */
+  const now = new Date();
+  const cy = now.getFullYear(), cm = now.getMonth();
+  let nextOff;
+  if (isDay) nextOff = dp.view.getFullYear() > cy || (dp.view.getFullYear() === cy && dp.view.getMonth() >= cm);
+  else if (isMonth) nextOff = dp.view.getFullYear() >= cy;
+  else nextOff = dp.yearPage + 12 > cy;
+  $('dpNext').disabled = nextOff;
+
+  placeDP();
 }
 
 function setDate(value) {
@@ -1012,22 +1118,55 @@ function setDate(value) {
   }
   const base = parseYmd(dp.sel) || new Date();
   dp.view = new Date(base.getFullYear(), base.getMonth(), 1);
+  dp.yearPage = null;
   renderDP();
 }
 
 function openDP() {
   $('datePop').hidden = false;
   $('dateBtn').setAttribute('aria-expanded', 'true');
+  dp.mode = 'day';
+  dp.yearPage = null;
+  const base = parseYmd(dp.sel) || new Date();   // 每次打开回到已选日期所在的月
+  dp.view = new Date(base.getFullYear(), base.getMonth(), 1);
   renderDP();
 }
 function closeDP() {
   $('datePop').hidden = true;
   $('dateBtn').setAttribute('aria-expanded', 'false');
+  dp.mode = 'day';
+}
+
+/* 下方空间不足时向上展开，避免弹层被视口裁掉 */
+function placeDP() {
+  const pop = $('datePop');
+  if (pop.hidden) return;
+  pop.classList.remove('up');
+  const r = $('dateBtn').getBoundingClientRect();
+  if (r.bottom + pop.offsetHeight + 14 > window.innerHeight && r.top - pop.offsetHeight - 14 > 0) {
+    pop.classList.add('up');
+  }
 }
 
 $('dateBtn').onclick = () => { $('datePop').hidden ? openDP() : closeDP(); };
-$('dpPrev').onclick = () => { dp.view.setMonth(dp.view.getMonth() - 1); renderDP(); };
-$('dpNext').onclick = () => { dp.view.setMonth(dp.view.getMonth() + 1); renderDP(); };
+$('dpTitle').onclick = () => {
+  if (dp.mode === 'day') dp.mode = 'month';
+  else if (dp.mode === 'month') { dp.yearPage = null; dp.mode = 'year'; }
+  else dp.mode = 'day';
+  renderDP();
+};
+$('dpPrev').onclick = () => {
+  if (dp.mode === 'day') dp.view.setMonth(dp.view.getMonth() - 1);
+  else if (dp.mode === 'month') dp.view.setFullYear(dp.view.getFullYear() - 1);
+  else { if (dp.yearPage == null) dp.yearPage = Math.floor(dp.view.getFullYear() / 12) * 12; dp.yearPage -= 12; }
+  renderDP();
+};
+$('dpNext').onclick = () => {
+  if (dp.mode === 'day') dp.view.setMonth(dp.view.getMonth() + 1);
+  else if (dp.mode === 'month') dp.view.setFullYear(dp.view.getFullYear() + 1);
+  else { if (dp.yearPage == null) dp.yearPage = Math.floor(dp.view.getFullYear() / 12) * 12; dp.yearPage += 12; }
+  renderDP();
+};
 $('dpToday').onclick = () => { setDate(ymd(new Date())); closeDP(); };
 $('dpClose').onclick = closeDP;
 $('dpGrid').onclick = e => {
@@ -1036,10 +1175,26 @@ $('dpGrid').onclick = e => {
   setDate(b.dataset.val);
   closeDP();
 };
+$('dpMonths').onclick = e => {
+  const b = e.target.closest('.dp-cell');
+  if (!b || b.disabled || b.dataset.month == null) return;
+  dp.view = new Date(dp.view.getFullYear(), +b.dataset.month, 1);
+  dp.yearPage = null;
+  dp.mode = 'day';
+  renderDP();
+};
+$('dpYears').onclick = e => {
+  const b = e.target.closest('.dp-cell');
+  if (!b || b.disabled || !b.dataset.year) return;
+  dp.view = new Date(+b.dataset.year, dp.view.getMonth(), 1);
+  dp.mode = 'month';
+  renderDP();
+};
 document.addEventListener('click', e => {
   if (!$('dp').contains(e.target)) closeDP();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDP(); });
+window.addEventListener('resize', placeDP);
 
 /* ---------- 密钥显隐 / 记住 Key ---------- */
 $('toggleEye').onclick = () => {
