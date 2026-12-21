@@ -181,7 +181,21 @@ async function callTool(key, toolName, args) {
   if (r.parsed.error) {
     throw { code: "RPC", status: r.status, message: r.parsed.error.message || JSON.stringify(r.parsed.error) };
   }
-  return r.parsed.result;
+
+  // 工具级失败（HTTP 仍是 200）：额度用完、参数不匹配等都会走到这里，
+  // 必须靠 result.isError 判断，否则会被上层当成"查到了但结果为空"。
+  const result = r.parsed.result;
+  if (result && result.isError) {
+    const errObj = (result.structuredContent && result.structuredContent.error) || {};
+    const textParts = (result.content || [])
+      .filter((c) => c && c.type === "text")
+      .map((c) => c.text)
+      .filter((t) => t && !t.startsWith("结果数据"));
+    const detail = errObj.message || textParts.join(" ") || "飞常准工具执行失败";
+    const isQuota = /额度|quota|Pro\+/i.test(detail);
+    throw { code: isQuota ? "QUOTA" : "TOOL_ERROR", status: r.status, message: detail };
+  }
+  return result;
 }
 
 async function handleApi(request, origin) {
